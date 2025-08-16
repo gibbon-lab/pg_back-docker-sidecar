@@ -79,6 +79,27 @@ services:
         condition: service_healthy
 ```
 
+### Use the AWS CLI inside the container
+
+The Docker image installs the AWS CLI. `entrypoint.sh` exports the AWS CLI variables from the `S3_*` variables. You can use the AWS CLI inside the container without setting the credentials again.
+
+For example, run this command to list the files in the `pg-back` bucket:
+
+```sh
+$ docker compose exec pg_back1 aws s3 ls s3://pg-back/foobar/
+2025-04-14 14:58:08        812 foobar/pg_globals_2025-04-14T14:58:08Z.sql.age
+2025-04-14 14:58:08      24576 foobar/postgres_2025-04-14T14:58:08Z.dump.age
+```
+
+You can also open a shell in the container:
+
+```sh
+$ docker compose run --rm pg_back1 bash
+Ad82f268e98a0:/# aws s3 ls s3://pg-back/foobar/
+2025-04-14 14:58:08        812 foobar/pg_globals_2025-04-14T14:58:08Z.sql.age
+2025-04-14 14:58:08      24576 foobar/postgres_2025-04-14T14:58:08Z.dump.age
+```
+
 ## Step by step tutorial for using pg_back Docker Sidecar locally
 
 ### Prerequisites
