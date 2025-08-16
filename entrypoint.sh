@@ -15,6 +15,15 @@ fi
 rm -f /usr/libexec/postgresql
 ln -s "$PG_CLIENT_DIR" /usr/libexec/postgresql
 
+# Set up environment variables to let aws cli access to the object
+# storage environment that has the backups made by pg_back
+if [[ -n "${S3_ENDPOINT:-}" ]]; then
+    export AWS_ACCESS_KEY_ID="${S3_KEY_ID:-}"
+    export AWS_SECRET_ACCESS_KEY="${S3_SECRET:-}"
+    export AWS_ENDPOINT_URL="${S3_ENDPOINT}"
+    export AWS_DEFAULT_REGION="${S3_REGION:-}"
+fi
+
 if [[ $# -ne 0 ]]; then
     exec "$@"
 fi
