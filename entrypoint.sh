@@ -3,6 +3,26 @@ set -euo pipefail
 
 gomplate --file /pg_back.conf.tmpl --out /etc/pg_back/pg_back.conf
 
+if [[ -n "${POSTGRES_PASSWORD_FILE:-}" ]]; then
+    if [[ -n "${POSTGRES_PASSWORD:-}" ]]; then
+        echo "Both POSTGRES_PASSWORD and POSTGRES_PASSWORD_FILE are set; use only one" >&2
+        exit 1
+    fi
+    if [[ ! -f "${POSTGRES_PASSWORD_FILE}" || ! -r "${POSTGRES_PASSWORD_FILE}" ]]; then
+        echo "POSTGRES_PASSWORD_FILE is set to '${POSTGRES_PASSWORD_FILE}' but the file is missing or unreadable" >&2
+        exit 1
+    fi
+    POSTGRES_PASSWORD=$(< "${POSTGRES_PASSWORD_FILE}")
+fi
+if [[ -z "${POSTGRES_PASSWORD:-}" ]]; then
+    if [[ -n "${POSTGRES_PASSWORD_FILE:-}" ]]; then
+        echo "POSTGRES_PASSWORD_FILE is set to '${POSTGRES_PASSWORD_FILE}' but the file is empty" >&2
+    else
+        echo "No postgres password given (set POSTGRES_PASSWORD or POSTGRES_PASSWORD_FILE); aborting" >&2
+    fi
+    exit 1
+fi
+
 echo "${POSTGRES_HOST}:${POSTGRES_PORT}:*:${POSTGRES_USER}:${POSTGRES_PASSWORD}" > ~/.pgpass
 chmod 0600 ~/.pgpass
 
