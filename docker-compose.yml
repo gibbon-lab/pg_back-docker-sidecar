@@ -59,6 +59,7 @@ services:
       POSTGRES_PORT: 5432
       POSTGRES_USER: postgres
       POSTGRES_DB: postgres
+      # For production, prefer POSTGRES_PASSWORD_FILE with a Docker secret.
       POSTGRES_PASSWORD: password
       
       BACKUP_CRON: ${BACKUP_CRON:-0 3 * * *}

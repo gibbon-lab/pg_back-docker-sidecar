@@ -34,7 +34,9 @@ services:
     environment:
       POSTGRES_DB: postgres
       POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: password
+      POSTGRES_PASSWORD_FILE: /run/secrets/POSTGRES_PASSWORD  # or POSTGRES_PASSWORD: password
+    secrets:
+      - POSTGRES_PASSWORD
     volumes:
       - postgres1:/var/lib/postgresql/data/
     healthcheck:
@@ -51,7 +53,7 @@ services:
       POSTGRES_PORT: 5432
       POSTGRES_USER: postgres
       POSTGRES_DB: postgres
-      POSTGRES_PASSWORD: password
+      POSTGRES_PASSWORD_FILE: /run/secrets/POSTGRES_PASSWORD  # or POSTGRES_PASSWORD: password
       
       BACKUP_CRON: "0 3 * * *"
       UPLOAD: "s3"
@@ -71,13 +73,31 @@ services:
       ENCRYPT: "true"
       AGE_CIPHER_PUBLIC_KEY: "..."
       AGE_CIPHER_PRIVATE_KEY: "..."
-
+    secrets:
+      - POSTGRES_PASSWORD
     depends_on:
       postgres1:
         condition: service_healthy
       minio:
         condition: service_healthy
+
+secrets:
+  POSTGRES_PASSWORD:
+    file: ./secrets/POSTGRES_PASSWORD
 ```
+
+### Provide the PostgreSQL password
+
+`pg_back` needs the password of the PostgreSQL user. Set one of these two variables:
+
+- `POSTGRES_PASSWORD`: the password itself.
+- `POSTGRES_PASSWORD_FILE`: the path to a file that contains the password.
+
+Do not set both variables. The container refuses to start when both are set.
+
+`POSTGRES_PASSWORD_FILE` is recommended as a defense in depth measure (more info, see [Manage secrets securely in Docker Compose](https://docs.docker.com/compose/how-tos/use-secrets/)).
+
+In Kubernetes, store the password in a Kubernetes Secret and mount it as a file (more info, see [Kubernetes Secrets](https://kubernetes.io/docs/concepts/configuration/secret/)). Use `kubectl create secret` to create the Secret.
 
 ### Use the AWS CLI inside the container
 

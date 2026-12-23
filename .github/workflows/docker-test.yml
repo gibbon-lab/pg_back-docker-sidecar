@@ -47,6 +47,7 @@ jobs:
         run: |
           docker run --rm \
             --env POSTGRES_VERSION=${{ matrix.postgres_version }} \
+            --env POSTGRES_PASSWORD=password \
             pg_back-docker-sidecar:test pg_dump --version | tee pg_dump_version.txt
           grep -F "(PostgreSQL) ${{ matrix.postgres_version }}." pg_dump_version.txt
 
@@ -79,5 +80,6 @@ jobs:
           ls -l backups
           docker run --rm \
             --env POSTGRES_VERSION=${{ matrix.postgres_version }} \
+            --env POSTGRES_PASSWORD=password \
             --volume "${PWD}/backups:/backups:ro" \
             pg_back-docker-sidecar:test pg_restore --list "/backups/${dump#backups/}"
