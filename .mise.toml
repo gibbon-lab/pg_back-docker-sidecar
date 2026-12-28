@@ -3,4 +3,4 @@ awscli="2.22.35"
 age="1.2.1"
 
 [env]
-_.source = { value = "./.envrc", tools = true }
+_.source = { path = "./.envrc", tools = true }
