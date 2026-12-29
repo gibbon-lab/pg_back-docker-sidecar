@@ -1,5 +1,9 @@
 # syntax=docker/dockerfile:1
 
+# Development image used by the pg_back contribution environment.
+# The locally compiled pg_back binary is copied into the image,
+# so it can be tested directly in a real environment.
+
 ARG ALPINE_VERSION=3.21
 
 FROM alpine:$ALPINE_VERSION AS base
