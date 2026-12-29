@@ -451,3 +451,9 @@ foobar/pg_globals_2025-04-14T15:01:00Z.sql.age
 ### Hacking
 
 I had to make patches on the [pg_back](https://github.com/orgrim/pg_back/) project. To develop these patches, I used a workspace that I described in [`src/`](src/).
+
+## License
+
+This project is released under the MIT License. See the [LICENSE](LICENSE) file.
+
+The Docker image includes `pg_back`, released under the PostgreSQL License, and `supercronic`, released under the MIT License.
